@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+
+  # Web Server Service
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx_examen
+    ports:
+      - "8882:80"
+    volumes:
+      - ./src:/var/www
+      - ./nginx/conf.d/:/etc/nginx/conf.d/
+    restart: always
+    depends_on:
+      - app
+      - mysqldb
+
+    links:
+      - mysqldb
+
+  mysqldb:
+    container_name: ${MYSQL_HOST}
+    image: mysql:latest
+    restart: always
+    env_file:
+        - ".env"
+    environment:
+        MYSQL_ROOT_HOST: ${MYSQL_ROOT_HOST}
+        MYSQL_DATABASE: ${MYSQL_DATABASE}
+        MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+        MYSQL_USER: ${MYSQL_USER}
+        MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+        - "8889:3306"
+    # volumes:
+    #     - "./data/db/mysql:/var/lib/mysql"
+
+  app:
+    container_name: examenApp
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    volumes:
+      - ./src:/var/www
+      - ./php/php:/usr/local/etc/php
+    ports:
+      - "9000:9000"
+    working_dir: /var/www
+
+# respaldo
+  # app:
+  #   container_name: lemondeApp
+  #   build:
+  #     context: ./php
+  #     dockerfile: Dockerfile
+  #   volumes:
+  #     - ./src:/var/www
+  #   ports:
+  #     - "9000:9000"
+  #   working_dir: /var/www
